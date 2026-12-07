@@ -321,90 +321,23 @@
   /* ================== EASY EDIT SETTINGS ================== */
   const WEDDING_TIME   = new Date('2027-01-20T19:30:00+05:30'); // countdown target (IST)
 
-  /* ---------- shehnai-style music, generated live in the browser (no audio file) ---------- */
+  /* ---------- background shehnai (shehnai.mp3 in this folder, loops) ---------- */
   const Shehnai = (() => {
-    let ctx, master, voice, vGain, running = false, timer, nextT = 0, idx = 0;
-    const TONIC = 293.66, BEAT = 0.42;                 // Sa = D4
-    // [semitones from Sa (null = rest), beats]
-    const TUNE = [
-      [7,2],[9,1],[7,1],[4,2],[5,1],[4,1],[2,2],[0,2],
-      [2,1],[4,1],[7,2],[9,1],[12,1],[11,1],[9,1],[7,4],
-      [12,2],[11,1],[9,1],[7,2],[9,1],[7,1],[5,1],[4,1],[2,1],[4,1],[2,2],[0,4],[null,2],
-      [0,1],[2,1],[4,2],[5,1],[7,1],[9,2],[7,1],[5,1],[4,2],[2,1],[0,1],[-1,1],[0,5],[null,3]
-    ];
-    const hz = s => TONIC * Math.pow(2, s / 12);
-
-    function reverb(){
-      const len = ctx.sampleRate * 2.8, buf = ctx.createBuffer(2, len, ctx.sampleRate);
-      for (let c = 0; c < 2; c++){ const d = buf.getChannelData(c);
-        for (let i = 0; i < len; i++) d[i] = (Math.random()*2-1) * Math.pow(1 - i/len, 3); }
-      const cv = ctx.createConvolver(); cv.buffer = buf; return cv;
+    const a = new Audio('shehnai.mp3');
+    a.loop = true; a.preload = 'auto'; a.volume = 0;
+    let running = false, fade;
+    function fadeTo(target, ms, done){            // step-counted, so it also ends on iPhone (volume is fixed there)
+      clearInterval(fade);
+      const from = a.volume, n = Math.max(1, Math.round(ms / 50)); let i = 0;
+      fade = setInterval(() => {
+        i++; try { a.volume = from + (target - from) * i / n; } catch(e) {}
+        if (i >= n){ clearInterval(fade); done && done(); }
+      }, 50);
     }
-
-    function init(){
-      ctx = new (window.AudioContext || window.webkitAudioContext)();
-      master = ctx.createGain(); master.gain.value = 0;
-      const wet = ctx.createGain(); wet.gain.value = .35;
-      const rv = reverb();
-      master.connect(ctx.destination); master.connect(rv); rv.connect(wet); wet.connect(ctx.destination);
-
-      // drone: Sa (low), Pa, Sa — soft, tanpura-like
-      [[hz(-12),.05],[hz(-5),.03],[hz(0),.025]].forEach(([f,g],i) => {
-        [-3,3].forEach(det => {
-          const o = ctx.createOscillator(), lp = ctx.createBiquadFilter(), gn = ctx.createGain();
-          o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = det;
-          lp.type = 'lowpass'; lp.frequency.value = 700; gn.gain.value = g;
-          o.connect(lp); lp.connect(gn); gn.connect(master); o.start();
-        });
-      });
-
-      // reed voice: bright odd+even harmonics, nasal band-pass, vibrato
-      const real = new Float32Array(16), imag = new Float32Array(16);
-      [0,1,.9,.75,.85,.6,.5,.35,.3,.2,.15,.1,.08,.05,.03,.02].forEach((a,i) => imag[i] = a);
-      voice = ctx.createOscillator(); voice.setPeriodicWave(ctx.createPeriodicWave(real, imag));
-      voice.frequency.value = hz(7);
-      const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 350;
-      const bp = ctx.createBiquadFilter(); bp.type = 'peaking'; bp.frequency.value = 1400; bp.Q.value = 1.2; bp.gain.value = 8;
-      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 4200;
-      vGain = ctx.createGain(); vGain.gain.value = 0;
-      const vib = ctx.createOscillator(), vibAmt = ctx.createGain();
-      vib.frequency.value = 5.2; vibAmt.gain.value = 14;          // cents
-      vib.connect(vibAmt); vibAmt.connect(voice.detune);
-      voice.connect(hp); hp.connect(bp); bp.connect(lp); lp.connect(vGain); vGain.connect(master);
-      voice.start(); vib.start();
-    }
-
-    function schedule(){
-      while (nextT < ctx.currentTime + 1.2){
-        const [s, b] = TUNE[idx], dur = b * BEAT, t = nextT;
-        if (s === null){
-          vGain.gain.setTargetAtTime(0, t, .12);
-        } else {
-          voice.frequency.setTargetAtTime(hz(s), t, .05);      // meend-like glide
-          vGain.gain.setTargetAtTime(.16, t, .04);
-          if (dur > .5) vGain.gain.setTargetAtTime(.12, t + dur*.6, .15);
-          vGain.gain.setTargetAtTime(.09, t + dur - .05, .02); // gentle articulation
-        }
-        nextT += dur; idx = (idx + 1) % TUNE.length;
-      }
-    }
-
     return {
       get on(){ return running; },
-      start(){
-        if (!ctx) init();
-        ctx.resume();
-        if (nextT < ctx.currentTime) nextT = ctx.currentTime + .1;
-        master.gain.cancelScheduledValues(ctx.currentTime);
-        master.gain.setTargetAtTime(.9, ctx.currentTime, .8);
-        schedule(); timer = setInterval(schedule, 250); running = true;
-      },
-      stop(){
-        if (!ctx) return;
-        clearInterval(timer); running = false;
-        master.gain.setTargetAtTime(0, ctx.currentTime, .3);
-        setTimeout(() => { if (!running) ctx.suspend(); }, 1500);
-      }
+      start(){ running = true; a.play().then(() => fadeTo(.8, 1500)).catch(() => { running = false; musicBtn.classList.add('off'); }); },
+      stop(){ running = false; fadeTo(0, 600, () => a.pause()); }
     };
   })();
 
