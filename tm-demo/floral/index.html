@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wedding Invitation</title>
+<meta name="theme-color" content="#F6D3DA">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Cinzel:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/web/door-left.webp">
+<link rel="preload" as="image" href="assets/web/door-right.webp">
+<link rel="preload" as="image" href="assets/web/bow.webp">
+<style>
+  :root {
+    --berry: #8E3B5A;
+    --berry-deep: #6E2945;
+    --rose: #C97B8E;
+    --rose-soft: #E8A5B5;
+    --blush: #FBE4E8;
+    --ivory: #FFF8F3;
+    --gold: #C9A25E;
+    --gold-soft: rgba(201, 162, 94, .45);
+    --ink: #5B3A46;
+    --script: 'Great Vibes', cursive;
+    --serif: 'Cormorant Garamond', Georgia, serif;
+    --caps: 'Cinzel', Georgia, serif;
+    --col: min(100vw, 520px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--serif);
+    color: var(--ink);
+    background: var(--blush) url('assets/web/bg-sky.webp') center top / 900px auto repeat;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  body.locked { overflow: hidden; height: 100svh; }
+  img { display: block; max-width: 100%; }
+
+  /* ---------- COVER (doors + bow) ---------- */
+  #cover {
+    position: fixed; inset: 0; z-index: 50;
+    perspective: 2000px;
+    cursor: pointer;
+    transition: opacity 1s ease 1.5s, visibility 0s linear 2.5s;
+  }
+  .door {
+    position: absolute; top: 0; bottom: 0; width: 50.2%;
+    background-size: cover;
+    background-repeat: no-repeat;
+    transition: transform 2s cubic-bezier(.6, .02, .25, 1) .55s;
+    box-shadow: 0 0 40px rgba(110, 41, 69, .15);
+  }
+  .door.left  { left: 0;  background-image: url('assets/web/door-left.webp');  background-position: right top; transform-origin: left center; }
+  .door.right { right: 0; background-image: url('assets/web/door-right.webp'); background-position: left top;  transform-origin: right center; }
+  #cover.open .door.left  { transform: rotateY(-108deg); }
+  #cover.open .door.right { transform: rotateY(108deg); }
+  #cover.open { opacity: 0; visibility: hidden; pointer-events: none; }
+
+  .bow {
+    --bw: min(94vw, 640px, 110vh);
+    position: absolute; left: 50%; top: 50%;
+    width: var(--bw);
+    transform: translate(-50%, -54%);
+    transition: transform .9s cubic-bezier(.5, 0, .75, 0), opacity .8s ease .1s;
+    filter: drop-shadow(0 14px 24px rgba(110, 41, 69, .22));
+    animation: bowFloat 4s ease-in-out infinite;
+  }
+  @keyframes bowFloat { 0%,100% { margin-top: 0 } 50% { margin-top: -8px } }
+  #cover.open .bow { transform: translate(-50%, 40%) scale(.7) rotate(-6deg); opacity: 0; }
+  .tag-text {
+    position: absolute; left: 50.6%; top: 63.5%;
+    transform: translate(-50%, -50%) rotate(-2deg);
+    font-family: var(--script);
+    font-size: calc(var(--bw) * .043);
+    line-height: 1.05;
+    color: var(--berry);
+    text-align: center;
+    white-space: nowrap;
+    animation: tagPulse 2.2s ease-in-out infinite;
+  }
+  .tag-text small { display: block; font-family: var(--caps); font-size: .32em; letter-spacing: .25em; color: var(--rose); margin-top: .35em; }
+  @keyframes tagPulse { 0%,100% { opacity: 1 } 50% { opacity: .55 } }
+  .cover-names {
+    position: absolute; left: 50%; bottom: max(5vh, 28px);
+    transform: translateX(-50%);
+    padding: .55em 1.6em;
+    border-radius: 999px;
+    background: rgba(255, 248, 243, .78);
+    border: 1px solid var(--gold-soft);
+    font-family: var(--caps); font-size: clamp(11px, 2.8vw, 14px); letter-spacing: .3em;
+    color: var(--berry); white-space: nowrap;
+    backdrop-filter: blur(4px);
+    transition: opacity .6s ease;
+  }
+  #cover.open .cover-names { opacity: 0; }
+
+  /* ---------- PAGE COLUMN ---------- */
+  .invite {
+    position: relative;
+    width: var(--col);
+    margin: 0 auto;
+    background: rgba(255, 248, 243, .35);
+    box-shadow: 0 0 80px rgba(142, 59, 90, .12);
+    overflow: hidden;
+  }
+  .invite::before, .invite::after {
+    content: ''; position: absolute; top: 100svh; bottom: 0; width: 78px; z-index: 1;
+    background: url('assets/web/vine-left.webp') left top / 380px auto repeat-y;
+    pointer-events: none; opacity: .95;
+  }
+  .invite::before { left: 0; }
+  .invite::after  { right: 0; transform: scaleX(-1); }
+
+  section { position: relative; z-index: 2; padding: 64px 58px; text-align: center; }
+
+  /* ---------- HERO ---------- */
+  .hero {
+    height: 100svh; min-height: 560px; padding: 0;
+    background: url('assets/web/scene-lake.webp') center bottom / cover no-repeat;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .hero::after {
+    content: ''; position: absolute; inset: 0;
+    background: url('assets/web/frame-curtain.webp') center top / 100% 100% no-repeat;
+    pointer-events: none;
+  }
+  .hero-text { position: relative; z-index: 2; margin-top: 21svh; padding: 0 70px; }
+  .hero .eyebrow { font-family: var(--serif); font-style: italic; font-size: 17px; color: var(--berry-deep); line-height: 1.35; }
+  .names {
+    font-family: var(--script); font-weight: 400;
+    font-size: clamp(58px, 17vw, 86px); line-height: .95;
+    color: var(--berry);
+    text-shadow: 0 2px 18px rgba(255, 248, 243, .95), 0 0 2px rgba(255, 248, 243, .9);
+    margin: 14px 0 10px;
+  }
+  .names .amp { display: block; font-size: .55em; color: var(--gold); margin: 2px 0; }
+  .hero .date-line {
+    display: inline-block;
+    font-family: var(--caps); font-size: 12px; letter-spacing: .32em; color: var(--berry-deep);
+    white-space: nowrap;
+    padding: 8px 18px; border-top: 1px solid var(--gold-soft); border-bottom: 1px solid var(--gold-soft);
+    background: rgba(255, 248, 243, .45);
+  }
+  .scroll-cue {
+    position: absolute; z-index: 2; bottom: 22px; left: 50%; transform: translateX(-50%);
+    font-family: var(--caps); font-size: 10px; letter-spacing: .35em; color: var(--ivory);
+    text-shadow: 0 1px 6px rgba(110, 41, 69, .6);
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+  }
+  .scroll-cue span { width: 1px; height: 26px; background: var(--ivory); animation: cue 1.8s ease-in-out infinite; transform-origin: top; }
+  @keyframes cue { 0% { transform: scaleY(0) } 50% { transform: scaleY(1) } 100% { transform: scaleY(0); transform-origin: bottom } }
+
+  /* ---------- SHARED ---------- */
+  .garland { width: calc(100% + 116px); max-width: none; margin: -64px -58px 0; aspect-ratio: 3 / 1.3; object-fit: cover; object-position: top; pointer-events: none; }
+  .title { font-family: var(--script); font-weight: 400; font-size: clamp(36px, 10.5vw, 48px); line-height: 1.1; color: var(--berry); }
+  .kicker { font-family: var(--caps); font-size: 11px; letter-spacing: .35em; color: var(--rose); margin-bottom: 6px; }
+  .divider { display: block; width: 180px; height: 18px; margin: 12px auto 26px; }
+  .card {
+    background: rgba(255, 255, 255, .58);
+    border: 1px solid var(--gold-soft);
+    border-radius: 20px;
+    padding: 26px 22px;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 10px 30px rgba(142, 59, 90, .08);
+  }
+  p.lead { font-size: 20px; line-height: 1.55; font-style: italic; color: var(--ink); }
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-family: var(--caps); font-size: 12px; letter-spacing: .22em;
+    color: var(--ivory); text-decoration: none;
+    background: linear-gradient(135deg, var(--rose) 0%, var(--berry) 100%);
+    border: none; border-radius: 999px; padding: 14px 28px; cursor: pointer;
+    box-shadow: 0 8px 20px rgba(142, 59, 90, .28), inset 0 0 0 1px rgba(255, 255, 255, .25);
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(142, 59, 90, .35); }
+  .btn svg { width: 16px; height: 16px; }
+  .reveal { opacity: 0; transform: translateY(26px); transition: opacity 1s ease, transform 1s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+
+  /* ---------- SCRATCH ---------- */
+  .scratch-wrap { position: relative; width: 280px; height: 252px; margin: 6px auto 28px; }
+  .scratch-wrap svg, .scratch-wrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .scratch-wrap canvas { touch-action: none; cursor: grab; transition: opacity .8s ease; filter: drop-shadow(0 8px 16px rgba(142, 59, 90, .25)); }
+  .scratch-wrap canvas.done { opacity: 0; pointer-events: none; }
+  .scratch-hint { font-style: italic; font-size: 17px; color: var(--rose); margin-top: -12px; margin-bottom: 22px; }
+
+  /* ---------- COUNTDOWN ---------- */
+  .countdown { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .countdown div { background: rgba(255, 255, 255, .6); border: 1px solid var(--gold-soft); border-radius: 16px; padding: 14px 4px 10px; }
+  .countdown b { display: block; font-family: var(--serif); font-weight: 600; font-size: 34px; color: var(--berry); line-height: 1; }
+  .countdown span { font-family: var(--caps); font-size: 9px; letter-spacing: .2em; color: var(--rose); }
+
+  /* ---------- BRIDE & GROOM ---------- */
+  .couple { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 34px; align-items: start; }
+  .portrait { display: flex; flex-direction: column; align-items: center; }
+  .photo-frame {
+    width: 100%; aspect-ratio: 3 / 4.2; overflow: hidden;
+    border-radius: 999px 999px 16px 16px;
+    border: 5px solid var(--ivory);
+    outline: 1px solid var(--gold); outline-offset: 5px;
+    box-shadow: 0 14px 30px rgba(142, 59, 90, .2);
+    background: linear-gradient(170deg, #FFF8F3 0%, #F6CCD6 100%);
+  }
+  .photo-frame img { width: 100%; height: 100%; object-fit: cover; object-position: center 18%; }
+  .monogram { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+    background: url('assets/web/petal-blossom.webp') 18% 22% / 22px no-repeat, url('assets/web/petal-rose.webp') 80% 78% / 20px no-repeat; }
+  .monogram span { font-family: var(--script); font-size: 76px; color: var(--berry); opacity: .85; line-height: 1; }
+  .portrait figcaption { margin-top: 18px; display: flex; flex-direction: column; gap: 4px; }
+  .portrait .role { font-family: var(--caps); font-size: 10px; letter-spacing: .3em; color: var(--rose); }
+  .portrait .pname { font-family: var(--script); font-size: 40px; line-height: 1.05; color: var(--berry); }
+  .portrait .pline { font-size: 15px; font-style: italic; line-height: 1.3; }
+  .couple-heart { position: absolute; z-index: 2; left: 50%; top: 52%; width: 78px; transform: translate(-50%, -50%); filter: drop-shadow(0 4px 8px rgba(142, 59, 90, .2)); }
+  @media (min-width: 480px) { .couple-heart { width: 96px; } }
+
+  /* ---------- TIMELINE ---------- */
+  .icon-lg { width: 150px; margin: -10px auto 2px; }
+  .day-head {
+    display: flex; align-items: center; gap: 12px; margin: 22px 0 14px;
+    font-family: var(--caps); font-size: 12px; letter-spacing: .25em; color: var(--berry);
+  }
+  .day-head::before, .day-head::after { content: ''; flex: 1; height: 1px; background: var(--gold-soft); }
+  .tl-item { display: grid; grid-template-columns: 84px 1fr; gap: 14px; text-align: left; padding: 10px 0; }
+  .tl-item time { font-family: var(--caps); font-size: 12px; letter-spacing: .1em; color: var(--rose); padding-top: 4px; text-align: right; }
+  .tl-item div { border-left: 1px solid var(--gold-soft); padding-left: 14px; position: relative; }
+  .tl-item div::before { content: ''; position: absolute; left: -4px; top: 9px; width: 7px; height: 7px; border-radius: 50%; background: var(--rose-soft); box-shadow: 0 0 0 3px rgba(232, 165, 181, .3); }
+  .tl-item h4 { font-family: var(--serif); font-weight: 600; font-size: 21px; color: var(--berry); }
+  .tl-item p { font-size: 16px; font-style: italic; }
+
+  /* ---------- EVENTS ---------- */
+  .events { display: grid; gap: 16px; }
+  .event { display: grid; grid-template-columns: 96px 1fr; gap: 12px; align-items: center; text-align: left; padding: 16px 18px 16px 10px; }
+  .event img { width: 96px; }
+  .event h4 { font-family: var(--script); font-weight: 400; font-size: 34px; line-height: 1; color: var(--berry); }
+  .event .when { font-family: var(--caps); font-size: 10.5px; letter-spacing: .16em; color: var(--rose); margin: 6px 0 2px; }
+  .event p { font-size: 16px; font-style: italic; }
+
+  /* ---------- VENUE ---------- */
+  .venue-img { border-radius: 18px; border: 5px solid var(--ivory); outline: 1px solid var(--gold-soft); outline-offset: 4px; box-shadow: 0 14px 30px rgba(142, 59, 90, .18); margin-bottom: 22px; }
+  .venue-name { font-family: var(--serif); font-weight: 600; font-size: 25px; color: var(--berry); }
+  .venue-addr { font-size: 17px; font-style: italic; margin: 6px 0 20px; }
+
+  /* ---------- DRESS / INFO ---------- */
+  .dress { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .dress h4, .info h4 { font-family: var(--caps); font-weight: 500; font-size: 12px; letter-spacing: .28em; color: var(--berry); margin-bottom: 8px; }
+  .dress p, .info p { font-size: 16px; font-style: italic; line-height: 1.45; }
+  .swatches { display: flex; justify-content: center; gap: 10px; margin-top: 18px; }
+  .swatches i { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--ivory); box-shadow: 0 0 0 1px var(--gold-soft); }
+  .info { display: grid; gap: 14px; }
+  .info .card { display: grid; grid-template-columns: 40px 1fr; gap: 14px; text-align: left; align-items: start; padding: 20px 20px; }
+  .info svg { width: 34px; height: 34px; stroke: var(--rose); fill: none; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ---------- FOOTER ---------- */
+  footer { position: relative; z-index: 2; text-align: center; padding: 30px 58px 70px; }
+  footer img { width: 230px; margin: 0 auto -6px; }
+  footer .title { font-size: 40px; }
+  footer .sign { font-family: var(--script); font-size: 30px; color: var(--rose); margin-top: 8px; }
+  footer .hashtag { font-family: var(--caps); font-size: 11px; letter-spacing: .3em; color: var(--rose); margin-top: 14px; }
+
+  /* ---------- FLOATERS ---------- */
+  #floaters { position: fixed; inset: 0; pointer-events: none; z-index: 40; overflow: hidden; }
+  .petal { position: absolute; top: -40px; will-change: transform; animation: fall linear forwards; }
+  @keyframes fall {
+    0%   { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+    10%  { opacity: .95; }
+    100% { transform: translate3d(var(--drift), 110vh, 0) rotate(var(--spin)); opacity: .9; }
+  }
+  .butterfly { position: absolute; width: 54px; will-change: transform; animation: fly linear forwards; }
+  .butterfly img { animation: flap .35s ease-in-out infinite alternate; transform-origin: center; }
+  @keyframes flap { from { transform: scaleX(1) } to { transform: scaleX(.45) } }
+  @keyframes fly {
+    0%   { transform: translate(0, 0) rotate(8deg); opacity: 0; }
+    10%  { opacity: 1; }
+    50%  { transform: translate(calc(var(--dx) * .5), calc(var(--dy) * .5 - 60px)) rotate(-6deg); }
+    90%  { opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) rotate(10deg); opacity: 0; }
+  }
+
+  #music { position: fixed; z-index: 60; right: 16px; top: 16px; width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--gold-soft); background: rgba(255, 248, 243, .85); color: var(--berry); cursor: pointer; display: none; align-items: center; justify-content: center; }
+  #music svg { width: 18px; height: 18px; }
+
+  @media (max-width: 400px) {
+    section { padding: 56px 48px; }
+    footer { padding: 30px 48px 70px; }
+    .garland { width: calc(100% + 96px); margin: -56px -48px 0; }
+    .invite::before, .invite::after { width: 46px; background-size: 235px auto; }
+    .hero-text { padding: 0 56px; }
+    .hero .date-line { letter-spacing: .22em; font-size: 11px; padding: 8px 12px; }
+    footer .title { font-size: 34px; }
+    .couple { gap: 26px; }
+    .portrait .pname { font-size: 34px; }
+    .portrait .pline { font-size: 14px; }
+    .monogram span { font-size: 62px; }
+    .event { grid-template-columns: 76px 1fr; }
+    .event img { width: 76px; }
+    .countdown b { font-size: 28px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    #floaters { display: none; }
+  }
+</style>
+</head>
+<body class="locked">
+
+<!-- ======================================================================
+     EDIT YOUR DETAILS HERE — everything on the page is filled from this.
+     ====================================================================== -->
+<script>
+const CONFIG = {
+  bride: 'Zara',
+  groom: 'Veer',
+  hashtag: '#VeerWedsZara',
+  weddingDate: '2027-06-30T10:00:00+05:30',   // used for countdown + Save the Date
+  dateLabel: 'Wednesday · 30 June 2027',
+  welcome: 'We are honored to welcome you to the wedding ceremony of Veer & Zara. As they begin their journey together in faith and love, we thank you for being part of this blessed occasion.',
+  // Bride & Groom portraits — put the photos in the assets folder and write the file name here.
+  // Until a photo is added, a pink arch with their initial is shown instead.
+  groomPhoto: 'assets/web/groom.webp',
+  bridePhoto: 'assets/web/bride.webp',
+  groomLine: 'Son of Mr. & Mrs. ______',       // shown under the groom's name — edit or set to '' to hide
+  brideLine: 'Daughter of Mr. & Mrs. ______',  // shown under the bride's name — edit or set to '' to hide
+  music: '',                                   // e.g. 'assets/music.mp3' — leave empty to hide the music button
+
+  weddingDay: [
+    { day: 'Wednesday, 30 June 2027', items: [
+      { time: '10:00 AM', title: 'Guest Arrival',     note: 'We warmly welcome you' },
+      { time: '10:30 AM', title: 'Wedding Ceremony',  note: 'Your gracious presence is requested' },
+    ]},
+    { day: 'Friday, 2 July 2027', items: [
+      { time: '7:30 PM',  title: 'Reception',         note: 'Dinner and celebrations to follow' },
+    ]},
+  ],
+
+  preWedding: [
+    { icon: 'icon-mehndi',  name: 'Mehndi',  when: 'Sun · 27 June · 9:30 PM', place: "At the Bride's House" },
+    { icon: 'icon-haldi',   name: 'Haldi',   when: 'Mon · 28 June · 8:30 PM', place: "At the Groom's House" },
+    { icon: 'icon-sangeet', name: 'Sangeet', when: 'Tue · 29 June · 9:00 PM', place: 'At The Taj Mahal Palace' },
+  ],
+
+  venue: {
+    name: 'The Taj Mahal Palace',
+    address: 'Apollo Bandar, Colaba, Mumbai, Maharashtra 400001',
+    mapsQuery: 'The Taj Mahal Palace Mumbai',
+  },
+
+  dressCode: {
+    women: 'Elegant formal attire in pastel or blush tones',
+    men: 'Suit or traditional formal wear',
+    colors: ['#F6C6D0', '#E8A5B5', '#FFF8F3', '#D9BF8C', '#C8D5C0'],
+  },
+
+  transport: 'Shuttle service will run from the city centre to the venue. Pickup point: Central Station at 3:30 PM.',
+  stay: 'Special rates at The Taj Mahal Palace (5 min from the venue). Use code WEDDING2027 when booking.',
+  gifts: 'Your love, blessings and presence are the greatest gifts we could ever ask for.',
+};
+</script>
+
+<!-- COVER -->
+<div id="cover" role="button" aria-label="Tap to open the invitation" tabindex="0">
+  <div class="door left"></div>
+  <div class="door right"></div>
+  <div class="bow">
+    <img src="assets/web/bow.webp" alt="">
+    <div class="tag-text">Tap to<br>Open<small>♥</small></div>
+  </div>
+  <div class="cover-names" id="coverNames"></div>
+</div>
+
+<button id="music" aria-label="Play or pause music">
+  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 18V5l12-2v13" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+</button>
+<div id="floaters" aria-hidden="true"></div>
+
+<main class="invite">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-text">
+      <p class="eyebrow">Together with their families</p>
+      <h1 class="names"><span id="nameA"></span><span class="amp">&amp;</span><span id="nameB"></span></h1>
+      <p class="date-line" id="heroDate"></p>
+    </div>
+    <div class="scroll-cue">SCROLL<span></span></div>
+  </section>
+
+  <!-- WELCOME -->
+  <section>
+    <img class="garland" src="assets/web/garland-top.webp" alt="">
+    <div class="reveal">
+      <p class="kicker">WITH JOYFUL HEARTS</p>
+      <h2 class="title">You're Invited</h2>
+      <svg class="divider" viewBox="0 0 180 18"><path d="M0 9h72M108 9h72" stroke="#C9A25E" stroke-width=".8"/><path d="M90 15s-9-5.5-9-10a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1c0 4.5-9 10-9 10z" fill="#E8A5B5"/></svg>
+      <div class="card"><p class="lead" id="welcome"></p></div>
+    </div>
+  </section>
+
+  <!-- SCRATCH -->
+  <section>
+    <div class="reveal">
+      <p class="kicker">A LITTLE SURPRISE</p>
+      <h2 class="title">Scratch to Reveal</h2>
+      <svg class="divider" viewBox="0 0 180 18"><path d="M0 9h72M108 9h72" stroke="#C9A25E" stroke-width=".8"/><path d="M90 15s-9-5.5-9-10a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1c0 4.5-9 10-9 10z" fill="#E8A5B5"/></svg>
+      <div class="scratch-wrap">
+        <svg viewBox="0 0 300 270" aria-hidden="true">
+          <defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF8F3"/><stop offset="1" stop-color="#F9D9E0"/></linearGradient></defs>
+          <path id="heartPath" d="M150 262C62 198 8 142 8 86 8 40 44 8 86 8c30 0 52 17 64 40 12-23 34-40 64-40 42 0 78 32 78 78 0 56-54 112-142 176z" fill="url(#hg)" stroke="#C9A25E" stroke-width="1.5"/>
+          <text x="150" y="96" text-anchor="middle" font-family="Great Vibes" font-size="34" fill="#8E3B5A">Save the Date</text>
+          <text x="150" y="140" text-anchor="middle" font-family="Cormorant Garamond" font-weight="600" font-size="40" fill="#8E3B5A" id="scratchDay"></text>
+          <text x="150" y="168" text-anchor="middle" font-family="Cinzel" font-size="12" letter-spacing="3" fill="#C97B8E" id="scratchMonth"></text>
+          <text x="150" y="192" text-anchor="middle" font-family="Cormorant Garamond" font-style="italic" font-size="15" fill="#5B3A46" id="scratchTime"></text>
+        </svg>
+        <canvas id="scratch" width="560" height="504" aria-label="Scratch the heart to reveal the date"></canvas>
+      </div>
+      <p class="scratch-hint" id="scratchHint">Scratch the heart with your finger</p>
+      <button class="btn" id="saveDate">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        SAVE THE DATE
+      </button>
+    </div>
+  </section>
+
+  <!-- COUNTDOWN -->
+  <section>
+    <div class="reveal">
+      <p class="kicker">THE BIG DAY</p>
+      <h2 class="title">Counting Down to Forever</h2>
+      <svg class="divider" viewBox="0 0 180 18"><path d="M0 9h72M108 9h72" stroke="#C9A25E" stroke-width=".8"/><path d="M90 15s-9-5.5-9-10a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1c0 4.5-9 10-9 10z" fill="#E8A5B5"/></svg>
+      <div class="countdown" id="countdown">
+        <div><b id="cdD">0</b><span>DAYS</span></div>
+        <div><b id="cdH">0</b><span>HOURS</span></div>
+        <div><b id="cdM">0</b><span>MINUTES</span></div>
+        <div><b id="cdS">0</b><span>SECONDS</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WEDDING DAY -->
+  <section>
+    <img class="garland" src="assets/web/garland-top.webp" alt="">
+    <div class="reveal">
+      <img class="icon-lg" src="assets/web/icon-rings.webp" alt="">
+      <h2 class="title">Wedding Day</h2>
+      <div id="timeline"></div>
+    </div>
+  </section>
+
+  <!-- PRE-WEDDING -->
+  <section>
+    <div class="reveal">
+      <p class="kicker">THE CELEBRATIONS BEGIN</p>
+      <h2 class="title">Pre-Wedding Events</h2>
+      <svg class="divider" viewBox="0 0 180 18"><path d="M0 9h72M108 9h72" stroke="#C9A25E" stroke-width=".8"/><path d="M90 15s-9-5.5-9-10a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1c0 4.5-9 10-9 10z" fill="#E8A5B5"/></svg>
+      <div class="events" id="events"></div>
+    </div>
+  </section>
+
+  <!-- VENUE -->
+  <section>
+    <div class="reveal">
+      <p class="kicker">WHERE</p>
+      <h2 class="title">The Venue</h2>
+      <svg class="divider" viewBox="0 0 180 18"><path d="M0 9h72M108 9h72" stroke="#C9A25E" stroke-width=".8"/><path d="M90 15s-9-5.5-9-10a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1c0 4.5-9 10-9 10z" fill="#E8A5B5"/></svg>
+      <img class="venue-img" src="assets/web/venue.webp" alt="Painting of the venue" loading="lazy">
+      <p class="venue-name" id="venueName"></p>
+      <p class="venue-addr" id="venueAddr"></p>
+      <a class="btn" id="mapsBtn" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+        OPEN IN MAPS
+      </a>
+    </div>
+  </section>
+
+  <!-- DRESS CODE -->
+  <section>
+    <div class="reveal">
+      <h2 class="title">Dress Code</h2>
+      <svg class="divider" viewBox="0 0 180 18"><path d="M0 9h72M108 9h72" stroke="#C9A25E" stroke-width=".8"/><path d="M90 15s-9-5.5-9-10a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1c0 4.5-9 10-9 10z" fill="#E8A5B5"/></svg>
+      <div class="card">
+        <div class="dress">
+          <div><h4>WOMEN</h4><p id="dressW"></p></div>
+          <div><h4>MEN</h4><p id="dressM"></p></div>
+        </div>
+        <div class="swatches" id="swatches"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GOOD TO KNOW -->
+  <section>
+    <div class="reveal">
+      <h2 class="title">Good to Know</h2>
+      <svg class="divider" viewBox="0 0 180 18"><path d="M0 9h72M108 9h72" stroke="#C9A25E" stroke-width=".8"/><path d="M90 15s-9-5.5-9-10a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1c0 4.5-9 10-9 10z" fill="#E8A5B5"/></svg>
+      <div class="info">
+        <div class="card"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="11" rx="2"/><path d="M3 11h18M7 16v2M17 16v2"/><circle cx="7.5" cy="13.5" r=".6"/><circle cx="16.5" cy="13.5" r=".6"/></svg><div><h4>TRANSPORT</h4><p id="transport"></p></div></div>
+        <div class="card"><svg viewBox="0 0 24 24"><path d="M3 20V8l9-5 9 5v12"/><path d="M9 20v-6h6v6"/></svg><div><h4>STAY</h4><p id="stay"></p></div></div>
+        <div class="card"><svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="12" rx="1"/><path d="M3 13h18M12 9v12M12 9c-2-4-6-4-6-1.5S10 9 12 9c2 0 6 .5 6-1.5S14 5 12 9z"/></svg><div><h4>GIFTS</h4><p id="gifts"></p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BRIDE & GROOM -->
+  <section id="couple">
+    <img class="garland" src="assets/web/garland-top.webp" alt="">
+    <div class="reveal">
+      <p class="kicker">TWO HEARTS, ONE JOURNEY</p>
+      <h2 class="title">The Bride &amp; Groom</h2>
+      <svg class="divider" viewBox="0 0 180 18"><path d="M0 9h72M108 9h72" stroke="#C9A25E" stroke-width=".8"/><path d="M90 15s-9-5.5-9-10a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1c0 4.5-9 10-9 10z" fill="#E8A5B5"/></svg>
+      <div class="couple" id="couplePortraits"></div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="reveal">
+      <img src="assets/web/bouquet.webp" alt="" loading="lazy">
+      <h2 class="title">We can't wait to celebrate with you!</h2>
+      <p class="sign" id="footerNames"></p>
+      <p class="hashtag" id="hashtag"></p>
+    </div>
+  </footer>
+</main>
+
+<script>
+(() => {
+  const C = CONFIG;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const wedding = new Date(C.weddingDate);
+
+  /* ---------- fill content ---------- */
+  document.title = `${C.groom} & ${C.bride} — Wedding Invitation`;
+  $('coverNames').textContent = `${C.groom.toUpperCase()}  ♥  ${C.bride.toUpperCase()}`;
+  $('nameA').textContent = C.groom;
+  $('nameB').textContent = C.bride;
+  $('heroDate').textContent = C.dateLabel.toUpperCase();
+  $('welcome').textContent = C.welcome;
+  $('scratchDay').textContent = wedding.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }).replace(/\//g, ' · ');
+  $('scratchMonth').textContent = wedding.toLocaleDateString('en-GB', { weekday: 'long' }).toUpperCase();
+  $('scratchTime').textContent = 'at ' + wedding.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  const portrait = (name, role, photo, line) => `
+    <figure class="portrait">
+      <div class="photo-frame">${photo
+        ? `<img src="${esc(photo)}" alt="${esc(name)}" loading="lazy">`
+        : `<div class="monogram"><span>${esc(name.charAt(0))}</span></div>`}</div>
+      <figcaption>
+        <span class="role">${role}</span>
+        <span class="pname">${esc(name)}</span>
+        ${line ? `<span class="pline">${esc(line)}</span>` : ''}
+      </figcaption>
+    </figure>`;
+  $('couplePortraits').innerHTML =
+    portrait(C.groom, 'THE GROOM', C.groomPhoto, C.groomLine) +
+    '<img class="couple-heart" src="assets/web/icon-rings.webp" alt="">' +
+    portrait(C.bride, 'THE BRIDE', C.bridePhoto, C.brideLine);
+
+  $('timeline').innerHTML = C.weddingDay.map(d => `
+    <div class="day-head">${esc(d.day.toUpperCase())}</div>
+    ${d.items.map(i => `<div class="tl-item"><time>${esc(i.time)}</time><div><h4>${esc(i.title)}</h4><p>${esc(i.note)}</p></div></div>`).join('')}
+  `).join('');
+
+  $('events').innerHTML = C.preWedding.map(e => `
+    <div class="card event">
+      <img src="assets/web/${esc(e.icon)}.webp" alt="" loading="lazy">
+      <div><h4>${esc(e.name)}</h4><p class="when">${esc(e.when.toUpperCase())}</p><p>${esc(e.place)}</p></div>
+    </div>`).join('');
+
+  $('venueName').textContent = C.venue.name;
+  $('venueAddr').textContent = C.venue.address;
+  $('mapsBtn').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(C.venue.mapsQuery || C.venue.address);
+  $('dressW').textContent = C.dressCode.women;
+  $('dressM').textContent = C.dressCode.men;
+  $('swatches').innerHTML = C.dressCode.colors.map(c => `<i style="background:${esc(c)}"></i>`).join('');
+  $('transport').textContent = C.transport;
+  $('stay').textContent = C.stay;
+  $('gifts').textContent = C.gifts;
+  $('footerNames').textContent = `${C.groom} & ${C.bride}`;
+  $('hashtag').textContent = C.hashtag;
+
+  /* ---------- cover / doors ---------- */
+  const cover = $('cover');
+  let opened = false;
+  const music = $('music');
+  let audio = null;
+  if (C.music) { audio = new Audio(C.music); audio.loop = true; music.style.display = 'flex'; }
+  music.addEventListener('click', () => { if (!audio) return; audio.paused ? audio.play() : audio.pause(); });
+
+  function openInvite() {
+    if (opened) return;
+    opened = true;
+    cover.classList.add('open');
+    if (audio) audio.play().catch(() => {});
+    setTimeout(() => { document.body.classList.remove('locked'); startFloaters(); }, 1600);
+    setTimeout(() => cover.remove(), 2700);
+  }
+  cover.addEventListener('click', openInvite);
+  cover.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openInvite(); } });
+
+  /* ---------- reveal on scroll ---------- */
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .15 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  /* ---------- countdown ---------- */
+  const pad = n => String(n).padStart(2, '0');
+  function tick() {
+    let s = Math.max(0, Math.floor((wedding - Date.now()) / 1000));
+    if (s === 0) { $('countdown').outerHTML = '<p class="lead">Today we say “I do” ♥</p>'; return; }
+    $('cdD').textContent = Math.floor(s / 86400);
+    $('cdH').textContent = pad(Math.floor(s % 86400 / 3600));
+    $('cdM').textContent = pad(Math.floor(s % 3600 / 60));
+    $('cdS').textContent = pad(s % 60);
+    setTimeout(tick, 1000);
+  }
+  tick();
+
+  /* ---------- save the date (.ics) ---------- */
+  $('saveDate').addEventListener('click', () => {
+    const fmt = d => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+    const end = new Date(wedding.getTime() + 4 * 3600 * 1000);
+    const ics = [
+      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Wedding Invitation//EN', 'BEGIN:VEVENT',
+      'UID:' + Date.now() + '@wedding-invite', 'DTSTAMP:' + fmt(new Date()),
+      'DTSTART:' + fmt(wedding), 'DTEND:' + fmt(end),
+      `SUMMARY:Wedding of ${C.groom} & ${C.bride}`,
+      `LOCATION:${C.venue.name}, ${C.venue.address}`.replace(/,/g, '\\,'),
+      'END:VEVENT', 'END:VCALENDAR'
+    ].join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+    a.download = `${C.groom}-${C.bride}-wedding.ics`;
+    a.click();
+  });
+
+  /* ---------- scratch heart ---------- */
+  const cv = $('scratch'), ctx = cv.getContext('2d');
+  const S = cv.width / 300;
+  const heart = new Path2D(document.getElementById('heartPath').getAttribute('d'));
+  const glitter = new Image();
+  glitter.src = 'assets/web/glitter.webp';
+  glitter.onload = () => {
+    ctx.save(); ctx.scale(S, S); ctx.clip(heart);
+    ctx.drawImage(glitter, 0, 0, 300, 300);
+    ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(0, 0, 300, 270);
+    ctx.font = '30px "Great Vibes", cursive'; ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.textAlign = 'center';
+    ctx.shadowColor = 'rgba(110,41,69,.45)'; ctx.shadowBlur = 6;
+    ctx.fillText('Scratch here', 150, 128);
+    ctx.restore();
+    total = countOpaque();
+  };
+  let total = 1, scratching = false, done = false, last = null, checkTimer = 0;
+  function countOpaque() {
+    const d = ctx.getImageData(0, 0, cv.width, cv.height).data; let n = 0;
+    for (let i = 3; i < d.length; i += 32) if (d[i] > 0) n++;
+    return n || 1;
+  }
+  function pos(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height }; }
+  function scratchTo(p) {
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.lineWidth = 52; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo((last || p).x, (last || p).y); ctx.lineTo(p.x, p.y); ctx.stroke();
+    ctx.globalCompositeOperation = 'source-over';
+    last = p;
+    if (!checkTimer) checkTimer = setTimeout(() => { checkTimer = 0; if (!done && countOpaque() / total < .45) finishScratch(); }, 200);
+  }
+  function finishScratch() {
+    done = true; cv.classList.add('done'); $('scratchHint').textContent = 'See you there!';
+    burst();
+  }
+  cv.addEventListener('pointerdown', e => { if (done) return; scratching = true; last = null; cv.setPointerCapture(e.pointerId); scratchTo(pos(e)); });
+  cv.addEventListener('pointermove', e => { if (scratching && !done) scratchTo(pos(e)); });
+  ['pointerup', 'pointercancel'].forEach(t => cv.addEventListener(t, () => { scratching = false; last = null; }));
+
+  /* ---------- floating petals & butterflies ---------- */
+  const floaters = $('floaters');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const petalImgs = ['petal-blossom', 'petal-rose', 'petal-blossom'];
+  function petal(x, delay = 0, fast = false) {
+    const el = document.createElement('img');
+    el.className = 'petal';
+    el.src = `assets/web/${petalImgs[Math.floor(Math.random() * petalImgs.length)]}.webp`;
+    const size = 14 + Math.random() * 16;
+    el.style.width = size + 'px';
+    el.style.left = (x ?? Math.random() * 100) + 'vw';
+    el.style.setProperty('--drift', (Math.random() * 30 - 15) + 'vw');
+    el.style.setProperty('--spin', (Math.random() * 720 - 360) + 'deg');
+    el.style.animationDuration = (fast ? 4 + Math.random() * 2 : 9 + Math.random() * 7) + 's';
+    el.style.animationDelay = delay + 's';
+    el.addEventListener('animationend', () => el.remove());
+    floaters.appendChild(el);
+  }
+  function butterfly() {
+    const w = document.createElement('div');
+    w.className = 'butterfly';
+    const fromLeft = Math.random() < .5;
+    const y = 20 + Math.random() * 50;
+    w.style.left = fromLeft ? '-60px' : 'calc(100vw + 10px)';
+    w.style.top = y + 'vh';
+    w.style.setProperty('--dx', (fromLeft ? 1 : -1) * (window.innerWidth + 120) + 'px');
+    w.style.setProperty('--dy', (Math.random() * 30 - 20) + 'vh');
+    w.style.animationDuration = (11 + Math.random() * 5) + 's';
+    w.innerHTML = `<img src="assets/web/butterfly-open.webp" alt="" style="${fromLeft ? '' : 'transform:scaleX(-1)'}">`;
+    w.addEventListener('animationend', () => w.remove());
+    floaters.appendChild(w);
+  }
+  function startFloaters() {
+    if (reduce) return;
+    for (let i = 0; i < 10; i++) petal(null, Math.random() * 4);
+    setInterval(() => { if (floaters.childElementCount < 11 && !document.hidden) petal(); }, 1400);
+    setTimeout(butterfly, 1500);
+    setInterval(() => { if (!document.hidden) butterfly(); }, 14000);
+  }
+  function burst() {
+    if (reduce) return;
+    const r = cv.getBoundingClientRect();
+    const cx = (r.left + r.width / 2) / window.innerWidth * 100;
+    for (let i = 0; i < 26; i++) petal(cx + (Math.random() * 30 - 15), Math.random() * .6, true);
+  }
+})();
+</script>
+</body>
+</html>
