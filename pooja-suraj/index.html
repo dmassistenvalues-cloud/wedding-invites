@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Pooja & Suraj – Wedding Invitation</title>
+<meta name="description" content="RSVP: Binnayak Jewellers">
+<meta property="og:title" content="Pooja &amp; Suraj – Wedding Invitation">
+<meta property="og:description" content="RSVP: Binnayak Jewellers">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dmassistenvalues-cloud.github.io/wedding-invites/pooja-suraj/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
@@ -126,13 +131,6 @@
     font-family:'Cinzel',serif;letter-spacing:2px;font-size:13px;text-decoration:none;color:var(--cream);
     background:linear-gradient(135deg,var(--gold),#8f6f2a);box-shadow:0 6px 18px rgba(143,111,42,.4)}
   .btn svg{width:16px;height:16px}
-
-  /* ---------- rsvp ---------- */
-  form{max-width:340px;margin:14px auto 0;text-align:left}
-  label{font-family:'Cinzel',serif;font-size:12px;letter-spacing:2px;color:var(--muted)}
-  input,select,textarea{width:100%;margin:6px 0 14px;padding:11px 13px;border-radius:10px;border:1px solid rgba(184,147,63,.6);
-    background:#fffdf7;font-family:'Cormorant Garamond',serif;font-size:17px;color:var(--ink)}
-  form .btn{width:100%;justify-content:center}
 
   /* ---------- compliments ---------- */
   .compl{font-size:18px;line-height:1.7;font-style:italic}
@@ -293,27 +291,6 @@
     </a>
   </section>
 
-  <!-- ================== RSVP ================== -->
-  <section class="card reveal">
-    <h2 class="title">RSVP</h2>
-    <p class="small">Kindly let us know if you can join us</p>
-    <form id="rsvp">
-      <label>YOUR NAME *</label>
-      <input id="rName" required placeholder="Your full name">
-      <label>WILL YOU BE ATTENDING? *</label>
-      <select id="rAttend" required>
-        <option value="">Select…</option>
-        <option>Yes, I'll be there!</option>
-        <option>Sorry, I can't make it</option>
-      </select>
-      <label>NUMBER OF GUESTS</label>
-      <input id="rCount" type="number" min="1" value="1">
-      <label>YOUR MESSAGE</label>
-      <textarea id="rMsg" rows="3" placeholder="Your blessings for the couple"></textarea>
-      <button class="btn" type="submit">PREPARE RSVP</button>
-      <a class="btn" id="waLink" target="_blank" rel="noopener" href="#" style="display:none;width:100%;justify-content:center">SEND ON WHATSAPP</a>
-    </form>
-  </section>
 
   <!-- ================== COMPLIMENTS ================== -->
   <section class="card reveal">
@@ -342,7 +319,6 @@
 <script>
   /* ================== EASY EDIT SETTINGS ================== */
   const WEDDING_TIME   = new Date('2027-01-20T19:30:00+05:30'); // countdown target (IST)
-  const WHATSAPP_NUMBER = '';  // e.g. '919876543210' (country code + number, no +). Empty = opens WhatsApp contact picker.
 
   /* ---------- gate ---------- */
   const gate = document.getElementById('gate');
@@ -412,14 +388,6 @@
     c.addEventListener('pointermove',draw);
     c.addEventListener('pointerup',()=>down=false);
   })();
-
-  /* ---------- RSVP via WhatsApp ---------- */
-  document.getElementById('rsvp').addEventListener('submit',e=>{
-    e.preventDefault();
-    const txt=`🙏 RSVP – Pooja & Suraj Wedding\nName: ${rName.value}\nAttending: ${rAttend.value}\nGuests: ${rCount.value}\nMessage: ${rMsg.value||'-'}`;
-    const url=(WHATSAPP_NUMBER?`https://wa.me/${WHATSAPP_NUMBER}`:'https://wa.me/')+'?text='+encodeURIComponent(txt);
-    const a=document.getElementById('waLink'); a.href=url; a.style.display='flex';
-  });
 </script>
 </body>
 </html>
