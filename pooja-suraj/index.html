@@ -323,7 +323,7 @@
 
   /* ---------- background shehnai (shehnai.mp3 in this folder, loops) ---------- */
   const Shehnai = (() => {
-    const a = new Audio('shehnai.mp3');
+    const a = new Audio('shehnai.mp3?v=2');
     a.loop = true; a.preload = 'auto'; a.volume = 0;
     let running = false, fade;
     function fadeTo(target, ms, done){            // step-counted, so it also ends on iPhone (volume is fixed there)
